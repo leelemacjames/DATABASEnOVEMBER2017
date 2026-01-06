@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IB CS Database Q&A</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .progress-bar {
+            background: #e0e0e0;
+            height: 6px;
+            margin: 0 30px;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .question-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .marks-badge {
+            background: #28a745;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 17px;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .context-box {
+            background: #fff3cd;
+            border-left: 3px solid #ffc107;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #856404;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 15px;
+            resize: vertical;
+            margin-top: 15px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .mark-scheme {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .mark-scheme.show {
+            display: block;
+        }
+
+        .mark-scheme h3 {
+            color: #1976d2;
+            margin-bottom: 15px;
+            font-size: 17px;
+        }
+
+        .mark-scheme ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .mark-scheme li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .mark-scheme li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #2196f3;
+            font-weight: bold;
+        }
+
+        .example-answers {
+            background: #f1f8e9;
+            border-left: 4px solid #8bc34a;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .example-answers h4 {
+            color: #689f38;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .example-answer {
+            background: white;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+            gap: 10px;
+        }
+
+        .completion {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .completion h2 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+
+            button {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 IB Computer Science Paper 2</h1>
+            <p>Option A: Databases | November 2017 | 45 marks total</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="content">
+            <div class="stats">
+                <div>
+                    <span class="stat-number" id="currentQ">1</span>
+                    <span class="stat-label">Current</span>
+                </div>
+                <div>
+                    <span class="stat-number" id="totalQ">17</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div>
+                    <span class="stat-number" id="attempted">0</span>
+                    <span class="stat-label">Attempted</span>
+                </div>
+            </div>
+
+            <div id="questionContainer"></div>
+
+            <div class="navigation">
+                <button class="btn-secondary" id="prevBtn">← Previous</button>
+                <button class="btn-primary" id="nextBtn">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                number: "1a",
+                marks: 2,
+                question: "Define the term database transaction.",
+                markScheme: [
+                    "A unit of work/logical action",
+                    "Performed on a database",
+                    "Independent of other transactions",
+                    "Changes state of the database"
+                ],
+                examples: [
+                    "A database transaction is a logical unit that is independently executed; For data retrieval or updates;",
+                    "A database transaction is a unit of work; That is either executed in full or not executed at all;",
+                    "A database transaction is a way of representing a state change; And has four properties, known as ACID;"
+                ]
+            },
+            {
+                number: "1b",
+                marks: 2,
+                question: "Explain the importance of durability in a database transaction.",
+                markScheme: [
+                    "Durability ensures transaction data changes must be available",
+                    "Even in the event of database failure",
+                    "If the system says the transaction has been committed, the client does not need to worry",
+                    "Transactions that have been committed will survive permanently"
+                ],
+                examples: [
+                    "Durability is important because transaction data changes must be available; Even in the event of database failure;",
+                    "Durability ensures transactions are saved permanently; And do not accidentally disappear or get erased;"
+                ]
+            },
+            {
+                number: "1c",
+                marks: 2,
+                question: "Identify TWO different types of relationships within databases.",
+                markScheme: [
+                    "One to one",
+                    "One to many",
+                    "Many to one",
+                    "Many to many"
+                ],
+                examples: []
+            },
+            {
+                number: "1d",
+                marks: 4,
+                question: "Describe the nature of the data dictionary.",
+                markScheme: [
+                    "It is a set of tables/a database that provides information/meta-data about the database",
+                    "Contains the definitions of records/entities in the database",
+                    "Shows how much space has been allocated for and is currently used",
+                    "Stores default values for columns/attributes",
+                    "Contains integrity constraint information",
+                    "Stores names of database users, their privileges and roles",
+                    "Contains auditing information (who has accessed or updated data)",
+                    "Does not contain actual data, only information for managing it",
+                    "Usually hidden from users to prevent accidental deletion/modification"
+                ],
+                examples: []
+            },
+            {
+                number: "1e",
+                marks: 4,
+                question: "Identify FOUR responsibilities of a database administrator.",
+                markScheme: [
+                    "Direct and perform all activities related to a database system",
+                    "Installing and configuring software",
+                    "Creating new databases",
+                    "Designing the database schema and creating database objects",
+                    "Ensure database security is implemented",
+                    "Back up and recover the database",
+                    "Work with application developers and system administrators",
+                    "Apply patches or upgrades as needed",
+                    "Training employees who use the database"
+                ],
+                examples: []
+            },
+            {
+                number: "2a",
+                marks: 3,
+                question: "With reference to the relation CLASS_TABLE distinguish between data and information.",
+                context: "CLASS_TABLE contains: Student_ID, Student_Name, Exam_One, Exam_Two, Exam_Three, Total. Example: Student 'Joe Skrin' scored 100, 70, 42 with Total of 212.",
+                markScheme: [
+                    "Data is a raw fact (e.g., 'Joe Skrin' is data/a string)",
+                    "Information is data which has meaning",
+                    "In this table 'Joe Skrin' is the name of an art student who had an examination"
+                ],
+                examples: [
+                    "Number 99 is data; In this database, total 99 is information; Because it represents a student's mark/shows the student failed;"
+                ]
+            },
+            {
+                number: "2b(i)",
+                marks: 1,
+                question: "Define the term entity.",
+                markScheme: [
+                    "A unit of data that can be classified and has stated relationships to other data units",
+                    "A real-world object with attributes represented as data in a database"
+                ],
+                examples: []
+            },
+            {
+                number: "2b(ii)",
+                marks: 1,
+                question: "State the entity for the CLASS_TABLE relation.",
+                markScheme: [
+                    "The entity is a single student",
+                    "A student about whom data can be stored as a record"
+                ],
+                examples: []
+            },
+            {
+                number: "2c",
+                marks: 1,
+                question: "Identify an appropriate data type for Student_ID.",
+                markScheme: [
+                    "String / varchar / char / alphanumeric"
+                ],
+                examples: []
+            },
+            {
+                number: "2d",
+                marks: 4,
+                question: "Explain the role of data validation and data verification.",
+                markScheme: [
+                    "Data verification ensures the accuracy of data",
+                    "Important because incorrect data leads to inconsistent decisions",
+                    "Conducted using proofreading/double entry checks/data cleansing software",
+                    "Data validation ensures data is logical and reasonable",
+                    "Validation is computer-generated using codes to validate ranges",
+                    "Combined, they provide quality assurance"
+                ],
+                examples: []
+            },
+            {
+                number: "2e",
+                marks: 2,
+                question: "Explain how Total could be validated. (Total = sum of three exam marks, max 100 each)",
+                markScheme: [
+                    "The value must be an integer",
+                    "In the range from 0 to 300",
+                    "Sum of the three exams can be calculated and compared",
+                    "Error message output if validation fails"
+                ],
+                examples: []
+            },
+            {
+                number: "2f(i)",
+                marks: 2,
+                question: "Describe the steps in a query that will output the names of all students who earned maximum mark (100) on Exam_Two.",
+                markScheme: [
+                    "SELECT Student_Name FROM Class_Table",
+                    "WHERE Exam_Two == 100 (or = 100)"
+                ],
+                examples: []
+            },
+            {
+                number: "2f(ii)",
+                marks: 4,
+                question: "Describe the steps in a query for Student_IDs of all who passed. (Pass = no exam < 30 AND total >= 150)",
+                markScheme: [
+                    "SELECT Student_ID FROM Class_Table",
+                    "WHERE Exam_One >= 30",
+                    "AND Exam_Two >= 30",
+                    "AND Exam_Three >= 30",
+                    "AND Total >= 150"
+                ],
+                examples: [
+                    "Alternative: WHERE NOT (Exam_One < 30 OR Exam_Two < 30 OR Exam_Three < 30 OR Total < 150)"
+                ]
+            },
+            {
+                number: "3a(i)",
+                marks: 1,
+                question: "State what is meant by redundant data in databases.",
+                markScheme: [
+                    "Data that is held in two different places within a database",
+                    "Data that is duplicated/repeated unnecessarily"
+                ],
+                examples: []
+            },
+            {
+                number: "3a(ii)",
+                marks: 2,
+                question: "Explain ONE issue caused by redundant data.",
+                markScheme: [
+                    "Could give unwanted/unexpected results",
+                    "Due to inaccurate data (data inconsistency)",
+                    "May lead to additional storage requirements",
+                    "As data is used more times than necessary"
+                ],
+                examples: []
+            },
+            {
+                number: "3b",
+                marks: 3,
+                question: "Identify THREE characteristics of 1st Normal Form (1NF) evident in SCHOOL_VOLUNTEERS_TABLE.",
+                context: "Table with compound key (Code, Date)",
+                markScheme: [
+                    "Each attribute has a single value/is atomic",
+                    "All values for an attribute are of the same data type",
+                    "Each attribute is unique (no duplicate column names)",
+                    "There are no repeating fields",
+                    "No two identical tuples",
+                    "Order of attributes/tuples is not significant",
+                    "Key (Date + Code) is unique for each tuple"
+                ],
+                examples: []
+            },
+            {
+                number: "3c",
+                marks: 2,
+                question: "Explain why a compound key is used for SCHOOL_VOLUNTEERS_TABLE.",
+                markScheme: [
+                    "Cannot designate a primary key from a single field",
+                    "Neither code nor date alone uniquely identifies a record",
+                    "Combination of Code and Date creates a unique identifier",
+                    "Alternative would be autonumber (uses additional storage)"
+                ],
+                examples: []
+            },
+            {
+                number: "3d",
+                marks: 5,
+                question: "Discuss whether these relations are in 3NF: SCHOOLS_TABLE (Code, School_Name, Address) and VOLUNTEERS_TABLE (Code, Date, Num_Volunteers)",
+                markScheme: [
+                    "3NF requires being in 2NF AND no transitive dependencies",
+                    "2NF = 3NF if no transitive relationships exist",
+                    "For SCHOOLS_TABLE: If school had >1 address, Address depends on School_Name (transitive)",
+                    "If each school has only 1 address, then 2NF = 3NF",
+                    "VOLUNTEERS_TABLE has no transitive dependencies",
+                    "No redundant data in VOLUNTEERS_TABLE",
+                    "Given proper functional dependencies, relations are in 3NF"
+                ],
+                examples: []
+            }
+        ];
+
+        let currentIndex = 0;
+        let answers = new Array(questions.length).fill('');
+        let showingMarkScheme = new Array(questions.length).fill(false);
+
+        function render() {
+            const q = questions[currentIndex];
+            let html = `
+                <div class="question-card">
+                    <div class="question-header">
+                        <span class="question-number">Question ${q.number}</span>
+                        <span class="marks-badge">${q.marks} marks</span>
+                    </div>
+                    <div class="question-text">${q.question}</div>
+            `;
+
+            if (q.context) {
+                html += `<div class="context-box"><strong>Context:</strong> ${q.context}</div>`;
+            }
+
+            html += `
+                    <textarea id="answer" placeholder="Type your answer here...">${answers[currentIndex]}</textarea>
+                    
+                    <div class="button-group">
+                        <button class="btn-primary" onclick="toggleMarkScheme()">
+                            ${showingMarkScheme[currentIndex] ? 'Hide' : 'Show'} Mark Scheme
+                        </button>
+                        <button class="btn-success" onclick="clearAnswer()">Clear</button>
+                    </div>
+
+                    <div class="mark-scheme ${showingMarkScheme[currentIndex] ? 'show' : ''}" id="markScheme">
+                        <h3>📋 Mark Scheme (${q.marks} marks)</h3>
+                        <ul>
+                            ${q.markScheme.map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+            `;
+
+            if (q.examples && q.examples.length > 0) {
+                html += `
+                        <div class="example-answers">
+                            <h4>💡 Example Answers:</h4>
+                            ${q.examples.map(ex => `<div class="example-answer">${ex}</div>`).join('')}
+                        </div>
+                `;
+            }
+
+            html += `</div></div>`;
+
+            document.getElementById('questionContainer').innerHTML = html;
+            document.getElementById('answer').addEventListener('input', saveAnswer);
+            updateUI();
+        }
+
+        function saveAnswer() {
+            answers[currentIndex] = document.getElementById('answer').value;
+            updateUI();
+        }
+
+        function clearAnswer() {
+            document.getElementById('answer').value = '';
+            answers[currentIndex] = '';
+            updateUI();
+        }
+
+        function toggleMarkScheme() {
+            showingMarkScheme[currentIndex] = !showingMarkScheme[currentIndex];
+            render();
+        }
+
+        function updateUI() {
+            document.getElementById('currentQ').textContent = currentIndex + 1;
+            document.getElementById('totalQ').textContent = questions.length;
+            
+            const attempted = answers.filter(a => a.trim()).length;
+            document.getElementById('attempted').textContent = attempted;
+            
+            const progress = ((currentIndex + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+
+            document.getElementById('prevBtn').disabled = currentIndex === 0;
+            document.getElementById('nextBtn').textContent = 
+                currentIndex === questions.length - 1 ? 'Finish' : 'Next →';
+        }
+
+        document.getElementById('prevBtn').onclick = function() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                render();
+            }
+        };
+
+        document.getElementById('nextBtn').onclick = function() {
+            if (currentIndex < questions.length - 1) {
+                currentIndex++;
+                render();
+            } else {
+                showCompletion();
+            }
+        };
+
+        function showCompletion() {
+            const attempted = answers.filter(a => a.trim()).length;
+            const total = questions.reduce((sum, q) => sum + q.marks, 0);
+            
+            document.getElementById('questionContainer').innerHTML = `
+                <div class="completion">
+                    <h2>🎉 Practice Complete!</h2>
+                    <p style="font-size: 18px; margin: 20px 0;">
+                        <strong>Questions Attempted:</strong> ${attempted} / ${questions.length}
+                    </p>
+                    <p style="font-size: 18px;">
+                        <strong>Total Available Marks:</strong> ${total}
+                    </p>
+                    <p style="margin-top: 30px; color: #666;">
+                        Review your answers and the mark schemes to assess your understanding.
+                    </p>
+                    <button class="btn-primary" onclick="location.reload()" 
+                            style="margin-top: 20px; width: auto;">
+                        Start Over
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('progressFill').style.width = '100%';
+        }
+
+        render();
+    </script>
+</body>
+</html>
+
